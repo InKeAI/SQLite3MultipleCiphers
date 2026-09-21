@@ -234,6 +234,7 @@ mcRegisterCodecExtensions(sqlite3* db, char** pzErrMsg, const sqlite3_api_routin
 #include "cipher_sds_rc4.c"
 #include "cipher_ascon.c"
 #include "cipher_aegis.c"
+#include "cipher_wechat.c"
 #include "cipher_common.c"
 #include "cipher_config.c"
 
@@ -722,6 +723,12 @@ sqlite3mc_initialize(const char* arg)
   {
     aegis_init();
     rc = sqlite3mcRegisterCipher(&mcAegisDescriptor, mcAegisParams, (CODEC_TYPE_AEGIS == CODEC_TYPE));
+  }
+#endif
+#if HAVE_CIPHER_AES_256_CBC
+  if (rc == SQLITE_OK)
+  {
+    rc = sqlite3mcRegisterCipher(&mcWechatDescriptor, mcWechatParams, (CODEC_TYPE_WECHAT == CODEC_TYPE));
   }
 #endif
 

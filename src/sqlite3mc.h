@@ -36,7 +36,8 @@
 #define CODEC_TYPE_ASCON128    6
 #define CODEC_TYPE_AEGIS       7
 #define CODEC_TYPE_AES128ECB   8
-#define CODEC_TYPE_MAX_BUILTIN 8
+#define CODEC_TYPE_WECHAT      9
+#define CODEC_TYPE_MAX_BUILTIN 9
 
 /*
 ** Definition of API functions

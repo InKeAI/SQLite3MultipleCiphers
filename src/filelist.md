@@ -13,6 +13,7 @@ The following files constitute the kernel of the **SQLite3 Multiple Ciphers** en
 | cipher_config.c    | Common cipher configuration functions |
 | cipher_wxaes128.c  | Implementation of the **wxSQLite3 AES 128-bit** encryption extension |
 | cipher_wxaes256.c  | Implementation of the **wxSQLite3 AES 256-bit** encryption extension |
+| cipher_wechat.c    | Read-only **WeChat AES-256-CBC page codec** |
 | cipher_chacha20.c  | Implementation of the **ChaCha20-Poly1305** encryption extension |
 | cipher_sqlcipher.c | Implementation of the **SQLCipher** encryption extension |
 | cipher_sds_rc4.c   | Implementation of the **System.Data.SQLite RC4** encryption extension |

@@ -687,6 +687,10 @@ sqlite3mc_initialize(const char* arg)
   {
     rc = sqlite3mcRegisterCipher(&mcAES128Descriptor, mcAES128Params, (CODEC_TYPE_AES128 == CODEC_TYPE));
   }
+  if (rc == SQLITE_OK)
+  {
+    rc = sqlite3mcRegisterCipher(&mcWecomDescriptor, mcWecomParams, (CODEC_TYPE_WECOM == CODEC_TYPE));
+  }
 #endif
 #if HAVE_CIPHER_AES_256_CBC
   if (rc == SQLITE_OK)

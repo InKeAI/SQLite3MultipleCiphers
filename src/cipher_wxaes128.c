@@ -38,6 +38,7 @@ typedef struct _AES128Cipher
 {
   int       m_legacy;
   int       m_legacyPageSize;
+  int       m_rawKeyOnly;
   int       m_keyLength;
   uint8_t   m_key[KEYLENGTH_AES128];
   Rijndael* m_aes;
@@ -53,6 +54,7 @@ AllocateAES128Cipher(sqlite3* db)
     if (aesCipher->m_aes != NULL)
     {
       aesCipher->m_keyLength = KEYLENGTH_AES128;
+      aesCipher->m_rawKeyOnly = 0;
       memset(aesCipher->m_key, 0, KEYLENGTH_AES128);
       RijndaelCreate(aesCipher->m_aes);
     }
@@ -88,6 +90,7 @@ CloneAES128Cipher(void* cipherTo, void* cipherFrom)
   AES128Cipher* aesCipherFrom = (AES128Cipher*) cipherFrom;
   aesCipherTo->m_legacy = aesCipherFrom->m_legacy;
   aesCipherTo->m_legacyPageSize = aesCipherFrom->m_legacyPageSize;
+  aesCipherTo->m_rawKeyOnly = aesCipherFrom->m_rawKeyOnly;
   aesCipherTo->m_keyLength = aesCipherFrom->m_keyLength;
   memcpy(aesCipherTo->m_key, aesCipherFrom->m_key, KEYLENGTH_AES128);
   RijndaelInvalidate(aesCipherTo->m_aes);
@@ -133,6 +136,17 @@ static void
 GenerateKeyAES128Cipher(void* cipher, char* userPassword, int passwordLength, int rekey, unsigned char* cipherSalt)
 {
   AES128Cipher* aesCipher = (AES128Cipher*) cipher;
+
+  if (aesCipher->m_rawKeyOnly)
+  {
+    if (!sqlite3mcExtractRawKey(userPassword, passwordLength, 1,
+                                KEYLENGTH_AES128, KEYSALT_LENGTH,
+                                aesCipher->m_key, NULL))
+    {
+      memset(aesCipher->m_key, 0, KEYLENGTH_AES128);
+    }
+    return;
+  }
   unsigned char userPad[32];
   unsigned char ownerPad[32];
   unsigned char ownerKey[32];
@@ -270,6 +284,39 @@ SQLITE_PRIVATE const CipherDescriptor mcAES128Descriptor =
 {
   CIPHER_NAME_AES128,
   AllocateAES128Cipher,
+  FreeAES128Cipher,
+  CloneAES128Cipher,
+  GetLegacyAES128Cipher,
+  GetPageSizeAES128Cipher,
+  GetReservedAES128Cipher,
+  GetSaltAES128Cipher,
+  GenerateKeyAES128Cipher,
+  EncryptPageAES128Cipher,
+  DecryptPageAES128Cipher
+};
+
+#define CIPHER_NAME_WECOM "wecom"
+
+SQLITE_PRIVATE CipherParams mcWecomParams[] =
+{
+  CIPHER_PARAMS_SENTINEL
+};
+
+static void*
+AllocateWecomCipher(sqlite3* db)
+{
+  AES128Cipher* wecomCipher = (AES128Cipher*) AllocateAES128Cipher(db);
+  if (wecomCipher != NULL)
+  {
+    wecomCipher->m_rawKeyOnly = 1;
+  }
+  return wecomCipher;
+}
+
+SQLITE_PRIVATE const CipherDescriptor mcWecomDescriptor =
+{
+  CIPHER_NAME_WECOM,
+  AllocateWecomCipher,
   FreeAES128Cipher,
   CloneAES128Cipher,
   GetLegacyAES128Cipher,

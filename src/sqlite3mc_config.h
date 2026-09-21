@@ -155,7 +155,7 @@
 **
 ** A specific default cipher scheme can be selected by defining
 ** the symbol CODEC_TYPE using one of the cipher scheme values
-** CODEC_TYPE_AES128, CODEC_TYPE_AES256, CODEC_TYPE_CHACHA20,
+** CODEC_TYPE_AES128, CODEC_TYPE_AES256, CODEC_TYPE_WECHAT, CODEC_TYPE_WECOM, CODEC_TYPE_CHACHA20,
 ** CODEC_TYPE_SQLCIPHER, or CODEC_TYPE_RC4.
 **
 ** If the symbol CODEC_TYPE is not defined, CODEC_TYPE_CHACHA20
